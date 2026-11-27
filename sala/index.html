@@ -63,6 +63,28 @@
   #vel button { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.45);
     border-radius: 9px; font-size: 14px; padding: 5px 11px; cursor: pointer; }
   #vel button.activo { background: #ffd9a0; color: #24303a; font-weight: bold; }
+  /* ---- RODA DE ANIMAÇÕES (ordem do Mestre, 27/11/2026): tocar num
+     modelo com animações abre o círculo para escolher a animação,
+     como a roda de emotes dos jogos ---- */
+  #roda { position: fixed; inset: 0; z-index: 30; display: none; }
+  #roda.aberta { display: block; }
+  #rodaFundo { position: absolute; inset: 0; background: rgba(20,28,34,0.25); }
+  #rodaCentro { position: absolute; left: 50%; top: 50%; width: 124px; height: 124px;
+    transform: translate(-50%,-50%); border-radius: 50%; background: rgba(24,32,38,0.93);
+    color: #fff; border: 2px solid rgba(255,255,255,0.6); text-align: center; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; }
+  #rodaNome { font-size: 13.5px; font-weight: bold; line-height: 1.25; }
+  #rodaFechar { margin-top: 7px; font-size: 19px; background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.5); color: #fff; border-radius: 50%;
+    width: 34px; height: 34px; line-height: 32px; cursor: pointer; text-align: center; }
+  .rodaBtn { position: absolute; left: 50%; top: 50%; width: 88px; height: 88px; margin: -44px 0 0 -44px;
+    border-radius: 50%; background: rgba(24,32,38,0.9); color: #fff; cursor: pointer; z-index: 1;
+    border: 2px solid rgba(255,255,255,0.55); font-size: 13.5px; line-height: 1.2; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 7px; }
+  .rodaBtn.activo { background: #ffd9a0; color: #24303a; font-weight: bold; }
+  #aviso { position: fixed; left: 50%; top: 15%; transform: translateX(-50%); z-index: 31;
+    background: rgba(24,32,38,0.92); color: #fff; font-size: 16px; padding: 11px 19px;
+    border-radius: 16px; display: none; max-width: 86vw; text-align: center; }
 </style>
 </head>
 <body>
@@ -71,7 +93,7 @@
 <div class="hbtn" id="btnUp">▲</div>
 <div class="hbtn" id="btnDown">▼</div>
 <div id="btnHome">⌂</div>
-<div id="dica">arrasta no ecrã para olhar · manípulo para andar · ▲▼ para subir/descer</div>
+<div id="dica">arrasta no ecrã para olhar · manípulo para andar · toca num modelo para veres as animações dele</div>
 <div id="carga"><div class="tit">A carregar a sala…</div><div class="num">a preparar</div><div class="barra"><div id="cargaBarra"></div></div></div>
 <div id="engrenagem" title="Configurações">⚙</div>
 <div id="config"><div class="tit">⚙ Configurações</div>
@@ -81,6 +103,9 @@
 <div id="vel"><div class="tit2">🏃 velocidade — multiplicar</div>
 <div class="linha"><button data-vel="1" class="activo">1×</button><button data-vel="2">2×</button><button data-vel="4">4×</button><button data-vel="8">8×</button></div></div>
 </div>
+<div id="roda"><div id="rodaFundo"></div><div id="rodaItens"></div>
+<div id="rodaCentro"><div id="rodaNome"></div><div id="rodaFechar">✕</div></div></div>
+<div id="aviso"></div>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script>
@@ -110,6 +135,11 @@
 
   const stats = { pronto: false, manifesto: MANIFESTO, itens: [], erros: [] };
   window.__salaStats = stats;
+  /* registo das peças para a RODA DE ANIMAÇÕES: cada modelo carregado
+   * guarda o seu mixer e os seus clips; os mixers avançam no ciclo
+   * (até hoje as animações ficavam congeladas no quadro 0,35 s) */
+  const pecas = [];
+  const mixersVivos = [];
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -465,6 +495,7 @@
     const sobe = ctrl.sobe + ((t['e'] || t['pageup']) ? 1 : 0) - ((t['q'] || t['pagedown']) ? 1 : 0);
     if (sobe) ctrl.pos.y = THREE.MathUtils.clamp(ctrl.pos.y + sobe * 3.0 * velMul * dt, 0.4, 17);
     aplicarCamara();
+    for (const m of mixersVivos) m.update(dt);
     // painéis de efeitos: redesenhar os GIFs (um quadro sim, um não)
     if ((quadroGif++ % 2) === 0) {
       for (const a of paineisAnimados) {
@@ -646,13 +677,18 @@
         const reg = { nome: item.nome, ficheiro: item.ficheiro };
         let caixaVinc = new THREE.Box3().setFromObject(raiz);
         reg.alturaVinculo_m = +(caixaVinc.max.y - caixaVinc.min.y).toFixed(4);
+        const peca = { nome: item.nome, grupo: null, mixer: null, clips: [], acao: null, clipAtual: null };
+        pecas.push(peca);
         if (gltf.animations && gltf.animations.length) {
           const clip = gltf.animations.find(a => /idle/i.test(a.name)) || gltf.animations[0];
           const mixer = new THREE.AnimationMixer(raiz);
-          mixer.clipAction(clip).play();
+          const act = mixer.clipAction(clip); act.play();
           mixer.setTime(0.35);
+          peca.mixer = mixer; peca.clips = gltf.animations; peca.acao = act; peca.clipAtual = clip.name;
+          mixersVivos.push(mixer);
           raiz.updateMatrixWorld(true);
           reg.animacao = clip.name;
+          reg.animacoes = gltf.animations.map(a => a.name);
         }
         const caixa = new THREE.Box3().setFromObject(raiz);
         const tam = caixa.getSize(new THREE.Vector3());
@@ -668,6 +704,7 @@
         if (item.rotY) grupo.rotation.y = item.rotY;
         const ped = item.pedestal || 0;
         grupo.position.set(item.pos[0], ped, item.pos[1]);
+        peca.grupo = grupo; grupo.userData.peca = peca;
         /* receiveShadow=true (crítico de Iluminação): sem ele os
          * ramos não sombreiam o tronco nem a copa sombreia a base —
          * tudo o mesmo cinzento plano. */
@@ -722,6 +759,100 @@
     });
     window.__salaVista(qs.get('vista') || 'tres-quartos');
   }).catch(e => { stats.erros.push('manifesto: ' + e.message); salaPronta(); });
+
+  /* ================= RODA DE ANIMAÇÕES =================
+   * Ordem do Mestre (27/11/2026): tocar num modelo abre uma rodinha
+   * com as animações dele (como a roda de emotes do Fortnite/Free
+   * Fire); escolher uma faz o modelo executá-la, em ciclo, até se
+   * escolher outra ou parar. Modelo sem animações: aviso com o nome. */
+  const elRoda = document.getElementById('roda');
+  const elRodaItens = document.getElementById('rodaItens');
+  const elRodaNome = document.getElementById('rodaNome');
+  const elAviso = document.getElementById('aviso');
+  let avisoTimer = null;
+  function aviso(texto) {
+    elAviso.textContent = texto;
+    elAviso.style.display = 'block';
+    clearTimeout(avisoTimer);
+    avisoTimer = setTimeout(() => { elAviso.style.display = 'none'; }, 2400);
+  }
+  function nomeAnim(n) {
+    const s = (n || '').toLowerCase();
+    if (/idle|repouso|stand/.test(s)) return 'Repouso';
+    if (/walk|andar/.test(s)) return 'Andar';
+    if (/run|correr|sprint/.test(s)) return 'Correr';
+    if (/attack|ataque/.test(s)) return 'Ataque';
+    if (/death|morte|die|dead/.test(s)) return 'Morte';
+    if (/hit|reac|dano|hurt/.test(s)) return 'Reação';
+    if (/heal|cura/.test(s)) return 'Cura';
+    if (/fly|flight|voo|voar/.test(s)) return 'Voo';
+    if (/hover|pairar/.test(s)) return 'Pairar';
+    if (/jump|salt|pulo/.test(s)) return 'Salto';
+    return n.replace(/_/g, ' ');
+  }
+  function fecharRoda() { elRoda.classList.remove('aberta'); }
+  function tocarAnim(peca, clip) {
+    const nova = peca.mixer.clipAction(clip);
+    nova.reset(); nova.enabled = true;
+    nova.setLoop(THREE.LoopRepeat, Infinity);
+    nova.fadeIn(0.25); nova.play();
+    if (peca.acao && peca.acao !== nova) peca.acao.fadeOut(0.25);
+    peca.acao = nova; peca.clipAtual = clip.name;
+    stats.rodaUltima = { peca: peca.nome, animacao: clip.name };
+  }
+  function abrirPeca(peca) {
+    if (!peca.clips || !peca.clips.length) {
+      aviso(peca.nome + ' — ainda sem animações');
+      return;
+    }
+    elRodaNome.textContent = peca.nome;
+    elRodaItens.innerHTML = '';
+    const opcoes = peca.clips.map(c => ({ rotulo: nomeAnim(c.name), clip: c }));
+    opcoes.push({ rotulo: '⏸ Parar', clip: null });
+    const N = opcoes.length;
+    const raio = Math.min(150, Math.max(118, N * 26));
+    opcoes.forEach((op, i) => {
+      const b = document.createElement('div');
+      b.className = 'rodaBtn' + (op.clip && op.clip.name === peca.clipAtual ? ' activo' : '');
+      b.textContent = op.rotulo;
+      const ang = (-90 + i * 360 / N) * Math.PI / 180;
+      b.style.transform = 'translate(' + Math.round(Math.cos(ang) * raio) + 'px,' + Math.round(Math.sin(ang) * raio) + 'px)';
+      b.addEventListener('click', ev => {
+        ev.stopPropagation();
+        if (op.clip) tocarAnim(peca, op.clip);
+        else { peca.mixer.stopAllAction(); peca.acao = null; peca.clipAtual = null; }
+        fecharRoda();
+      });
+      elRodaItens.appendChild(b);
+    });
+    elRoda.classList.add('aberta');
+  }
+  document.getElementById('rodaFundo').addEventListener('click', fecharRoda);
+  document.getElementById('rodaFechar').addEventListener('click', fecharRoda);
+  /* toque (não arrasto) sobre o canvas → raio até à peça */
+  const raioToque = new THREE.Raycaster();
+  const ndcToque = new THREE.Vector2();
+  let toqueIni = null;
+  renderer.domElement.addEventListener('pointerdown', e => {
+    toqueIni = { x: e.clientX, y: e.clientY, t: performance.now() };
+  });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!toqueIni) return;
+    const dx = e.clientX - toqueIni.x, dy = e.clientY - toqueIni.y;
+    const dur = performance.now() - toqueIni.t;
+    toqueIni = null;
+    if (Math.hypot(dx, dy) > 9 || dur > 450) return; // foi arrasto para olhar
+    ndcToque.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    raioToque.setFromCamera(ndcToque, camera);
+    const grupos = [];
+    for (const p of pecas) if (p.grupo) grupos.push(p.grupo);
+    const hits = raioToque.intersectObjects(grupos, true);
+    if (!hits.length) return;
+    let o = hits[0].object;
+    while (o && !o.userData.peca) o = o.parent;
+    if (o) abrirPeca(o.userData.peca);
+  });
+  window.__salaRoda = { pecas, abrirPeca, tocarAnim, fecharRoda }; // protocolo de captura/teste
 })();
 </script>
 </body>
