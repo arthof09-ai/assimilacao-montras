@@ -71,6 +71,19 @@
    "alturaAlvo": 1.8,
    "pedestal": true,
    "familia": "novidades"
+  },
+  {
+   "ficheiro": "modelos/novidades/nie-li-transformado.glb",
+   "nome": "Nie Li transformado",
+   "etiqueta": "Nie Li transformado — modelo do Mestre (rig do Tripo, animações depois)",
+   "pos": [
+    38,
+    -2
+   ],
+   "rotY": -0.4,
+   "alturaAlvo": 1.85,
+   "pedestal": 0.55,
+   "familia": "novidades"
   }
  ],
  "nome": "Novidades — os modelos novos da casa (27/11/2026): toca num modelo para veres as animações dele",
