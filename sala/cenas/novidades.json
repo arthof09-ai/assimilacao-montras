@@ -60,30 +60,48 @@
    "rotY": 0
   },
   {
+   "alturaAlvo": 1.8,
+   "etiqueta": "BUSHI TRANSFORMADA — cabelo dividido em 109 partes; o Claude está a tirar a flor do rosto e a pôr ossos nas mechas",
+   "familia": "novidades",
    "ficheiro": "modelos/novidades/bushi-transformada.glb",
    "nome": "Bushi transformada",
-   "etiqueta": "BUSHI TRANSFORMADA — cabelo dividido em 109 partes; o Claude está a tirar a flor do rosto e a pôr ossos nas mechas",
+   "pedestal": true,
    "pos": [
     27,
     -6
    ],
-   "rotY": -0.4,
-   "alturaAlvo": 1.8,
-   "pedestal": true,
-   "familia": "novidades"
+   "rotY": -0.4
   },
   {
+   "alturaAlvo": 1.85,
+   "etiqueta": "Nie Li transformado — modelo do Mestre (rig do Tripo, animações depois)",
+   "familia": "novidades",
    "ficheiro": "modelos/novidades/nie-li-transformado.glb",
    "nome": "Nie Li transformado",
-   "etiqueta": "Nie Li transformado — modelo do Mestre (rig do Tripo, animações depois)",
+   "pedestal": 0.55,
    "pos": [
     38,
     -2
    ],
-   "rotY": -0.4,
+   "rotY": -0.4
+  },
+  {
    "alturaAlvo": 1.85,
+   "etiqueta": "Do Ze transformado — Belzebu · modelo do Mestre, com esqueleto, sem animações ainda",
+   "familia": "novidades",
+   "ficheiro": "modelos/novidades/do-ze-transformado.glb",
+   "medidas_m": [
+    1.9,
+    2.0,
+    2.0
+   ],
+   "nome": "Do Ze — Transformado (Belzebu)",
    "pedestal": 0.55,
-   "familia": "novidades"
+   "pos": [
+    48.0,
+    -4.0
+   ],
+   "rotY": -0.4
   }
  ],
  "nome": "Novidades — os modelos novos da casa (27/11/2026): toca num modelo para veres as animações dele",
