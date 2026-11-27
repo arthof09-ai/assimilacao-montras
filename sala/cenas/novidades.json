@@ -102,6 +102,19 @@
     -4.0
    ],
    "rotY": -0.4
+  },
+  {
+   "alturaAlvo": 1.85,
+   "etiqueta": "Ze-Yun transformada — o corpo virou gelo vivo · modelo do Mestre, rig Mixamo do Tripo, animações base a seguir",
+   "familia": "novidades",
+   "ficheiro": "modelos/novidades/ze-yun-transformada.glb",
+   "nome": "Ye Ze-Yun transformada — Rainha de Gelo",
+   "pedestal": 0.55,
+   "pos": [
+    58.0,
+    -2.0
+   ],
+   "rotY": -0.4
   }
  ],
  "nome": "Novidades — os modelos novos da casa (27/11/2026): toca num modelo para veres as animações dele",
