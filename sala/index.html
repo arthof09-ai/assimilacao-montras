@@ -708,7 +708,12 @@
         /* receiveShadow=true (crítico de Iluminação): sem ele os
          * ramos não sombreiam o tronco nem a copa sombreia a base —
          * tudo o mesmo cinzento plano. */
-        grupo.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        grupo.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true;
+          /* DoubleSide em tudo (olho do Mestre, 27/11): membranas de asa
+           * com material de um só lado somem quando vistas de baixo. */
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          mats.forEach(m => { if (m) { m.side = THREE.DoubleSide; m.needsUpdate = true; } });
+        } });
         scene.add(grupo);
         if (ped > 0) {
           const base = new THREE.Mesh(new THREE.BoxGeometry(1.15, ped, 1.15),
