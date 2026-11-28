@@ -133,24 +133,6 @@
     -2.0
    ],
    "rotY": -0.4
-  },
-  {
-   "alturaAlvo": 2.7,
-   "etiqueta": "Auren — lança de luz divina · modelo novo da folha aprovada, objecto sem esqueleto",
-   "familia": "novidades",
-   "ficheiro": "modelos/novidades/lanca-auren.glb",
-   "medidas_m": [
-    0.59,
-    2.7,
-    0.27
-   ],
-   "nome": "Lança do Auren",
-   "pedestal": 0,
-   "pos": [
-    78.0,
-    -2.0
-   ],
-   "rotY": -0.4
   }
  ],
  "nome": "Novidades — os modelos novos da casa (27/11/2026): toca num modelo para veres as animações dele",
