@@ -115,6 +115,24 @@
     -2.0
    ],
    "rotY": -0.4
+  },
+  {
+   "alturaAlvo": 1.8,
+   "etiqueta": "Ning Ning — transformação harpia · rig Mixamo pronto, animações na fila",
+   "familia": "novidades",
+   "ficheiro": "modelos/novidades/ning-ning-transformada.glb",
+   "medidas_m": [
+    3.02,
+    1.8,
+    0.86
+   ],
+   "nome": "Ning Ning transformada — Harpia",
+   "pedestal": 0.55,
+   "pos": [
+    68.0,
+    -2.0
+   ],
+   "rotY": -0.4
   }
  ],
  "nome": "Novidades — os modelos novos da casa (27/11/2026): toca num modelo para veres as animações dele",
