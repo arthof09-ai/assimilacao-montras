@@ -133,6 +133,24 @@
     -2.0
    ],
    "rotY": -0.4
+  },
+  {
+   "alturaAlvo": 3.0,
+   "etiqueta": "Lança do Auren — duas cabeças, lâminas de luz · aprovada pelo Mestre",
+   "familia": "novidades",
+   "ficheiro": "modelos/novidades/lanca-auren-duas-cabecas.glb",
+   "medidas_m": [
+    0.125,
+    1.0,
+    0.104
+   ],
+   "nome": "Lança do Auren — duas cabeças",
+   "pedestal": 0.55,
+   "pos": [
+    78.0,
+    -2.0
+   ],
+   "rotY": -0.4
   }
  ],
  "nome": "Novidades — os modelos novos da casa (27/11/2026): toca num modelo para veres as animações dele",
