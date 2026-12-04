@@ -151,6 +151,24 @@
     -2.0
    ],
    "rotY": -0.4
+  },
+  {
+   "alturaAlvo": 2.0,
+   "etiqueta": "Lança da Ning Ning — Spartan Spear da comunidade (ToadPlaysGames), escolhida e aprovada pelo Mestre",
+   "familia": "novidades",
+   "ficheiro": "modelos/novidades/lanca-ning-ning.glb",
+   "medidas_m": [
+    0.198,
+    1.138,
+    0.074
+   ],
+   "nome": "Lança da Ning Ning — Spartan Spear",
+   "pedestal": 0.55,
+   "pos": [
+    88.0,
+    -2.0
+   ],
+   "rotY": -0.4
   }
  ],
  "nome": "Novidades — os modelos novos da casa (27/11/2026): toca num modelo para veres as animações dele",
